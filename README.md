@@ -37,6 +37,18 @@ Far more documentation is available at the link above.
 ```
 10.13.1.101 100 1 60 15 100 50 root nevadaeagle
 ```
+## Tests
+
+`DDLTest` calls each procedure and checks its status codes and the rows it changes. `mvn test` (and so
+`mvn package`) runs it, so it needs a `charglt` database with both DDL files loaded, on port 3306. Set
+`S2_HOST`, `S2_USER` and `S2_PASSWORD` to point at it:
+
+```
+S2_HOST=127.0.0.1 S2_USER=root S2_PASSWORD=... mvn test
+```
+
+To build without a database, use `mvn package -DskipTests`.
+
 ## TODO
 
 * I have yet to implement [ShowCurrentAllocations__promBL](https://github.com/srmadscience/voltdb-charglt/blob/master/ddl/create_db.sql#L144), which is used for running totals.
