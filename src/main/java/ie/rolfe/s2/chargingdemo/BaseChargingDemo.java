@@ -412,6 +412,7 @@ public abstract class BaseChargingDemo {
 
                     if (workercount == 0) {
                         doKVtransaction(userCount, jsonsize, deltaProportion, userState, oursession, getAndLock, startMs, r, updateLockedUser, gson);
+                        userState[oursession].endTran();
                     } else {
                         KVRequest request = new KVRequest(userCount, jsonsize, deltaProportion, userState, oursession, startMs, r, gson);
                         workers[userCount % workercount].addRequest(request);
