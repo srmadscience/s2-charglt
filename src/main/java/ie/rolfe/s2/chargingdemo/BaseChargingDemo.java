@@ -414,7 +414,7 @@ public abstract class BaseChargingDemo {
                         doKVtransaction(userCount, jsonsize, deltaProportion, userState, oursession, getAndLock, startMs, r, updateLockedUser, gson);
                     } else {
                         KVRequest request = new KVRequest(userCount, jsonsize, deltaProportion, userState, oursession, startMs, r, gson);
-                        workers[userCount % workercount].addRequest(request);
+                        workers[oursession % workercount].addRequest(request);
                     }
 
 
@@ -696,7 +696,7 @@ public abstract class BaseChargingDemo {
                         doTransaction(users, randomuser, r, addCredit, pid, startMs, reportUsage, tranCount);
                     } else {
                         TxRequest request = new TxRequest(tranCount, pid, randomuser);
-                        workers[userCount % workercount].addRequest(request);
+                        workers[randomuser % workercount].addRequest(request);
                     }
 
                 }
