@@ -19,25 +19,44 @@ Far more documentation is available at the link above.
 
 ## Installation
 
-1. create a DB called 'charglt'
-2. Run [create_db.sql](https://github.com/srmadscience/s2-charglt/blob/main/ddl/create_db.sql) 
-3. Run [create_procs.sql](https://github.com/srmadscience/s2-charglt/blob/main/ddl/create_procs.sql)
-4. Create 'X' users by running CreateChargingDemoData with:
+1. Run [create_db.sql](ddl/create_db.sql). It creates the 'charglt' database, tables and views.
+2. Run [create_procs.sql](ddl/create_procs.sql)
+3. Create 'X' users by running CreateChargingDemoData with:
 ```
-10.13.1.101 100000 10  1000 root nevadaeagle
+127.0.0.1 100000 10 1000 root mypassword
 ```
-   ... which is hostname, usercount, transactions-per-ms, user, password
+   ... which is hostname, usercount, transactions-per-ms, max initial credit, user, password
 
-5. Then run ChargingDemoTransactions with:
+4. Then run ChargingDemoTransactions with:
 
 ```
-10.13.1.101 100000 10 120 30  root nevadaeagle
+127.0.0.1 100000 10 120 30 root mypassword 4
 ```
+   ... which is hostname, usercount, transactions-per-ms, duration seconds, query seconds, user, password, workercount
 
-6. ...or the Key Value store demo (ChargingDemoKVStore) with:
+   (It exits with status 1 if it reaches less than 90% of the requested TPS.)
+
+5. ...or the Key Value store demo (ChargingDemoKVStore) with:
 ```
-10.13.1.101 100 1 60 15 100 50 root nevadaeagle
+127.0.0.1 100 1 60 15 100 50 root mypassword 4
 ```
+   ... which is hostname, usercount, transactions-per-ms, duration seconds, query seconds, JSON size, delta proportion (%), user, password, workercount
+
+A workercount of 0 makes the calls from the main thread, one at a time. Otherwise each user's calls go to
+worker `userid % workercount`, each with its own connection.
+
+[remove_db.sql](ddl/remove_db.sql) drops the tables, views and procedures again.
+
+### Connection settings
+
+The port is always 3306. These environment variables override the command line arguments:
+
+| Variable      | Meaning   |
+|---------------|-----------|
+| `S2_HOST`     | hostname  |
+| `S2_USER`     | user      |
+| `S2_PASSWORD` | password  |
+
 ## Tests
 
 `DDLTest` calls each procedure and checks its status codes and the rows it changes. `mvn test` (and so
@@ -50,10 +69,12 @@ S2_HOST=127.0.0.1 S2_USER=root S2_PASSWORD=... mvn test
 
 To build without a database, use `mvn package -DskipTests`.
 
+**`DDLTest` deletes every row in `user_table`, `user_usage_table` and `user_recent_transactions`**, so
+reload users with `CreateChargingDemoData` after running it.
+
 ## TODO
 
 * I have yet to implement [ShowCurrentAllocations__promBL](https://github.com/srmadscience/voltdb-charglt/blob/master/ddl/create_db.sql#L144), which is used for running totals.
-* The original version allows you to send a delta of a JSON object instead of the whole thing. I haven't implemented this.
 * This runs either using a single thread doing sync calls, or with multiple worker threads. I have yet to do scaled test of the latter.
 
 ## Status 
